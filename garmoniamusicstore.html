@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Гармония — музыкальный салон</title>
+    <style>
+        :root{
+            --bg: #f6f6fb;
+            --surface: #ffffff;
+            --ink: #17171f;
+            --muted: #6b6b7b;
+            --line: #e8e8f0;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-soft: #eef0ff;
+            --accent: #f59e0b;
+            --accent-dark: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --shadow-sm: 0 1px 2px rgba(23,23,31,.06), 0 1px 3px rgba(23,23,31,.08);
+            --shadow-md: 0 4px 12px rgba(23,23,31,.08), 0 2px 4px rgba(23,23,31,.04);
+            --shadow-lg: 0 18px 40px rgba(23,23,31,.14);
+            --radius: 14px;
+            --radius-sm: 10px;
+        }
+
+        *{ box-sizing: border-box; }
+        html,body{ margin:0; padding:0; }
+        body{
+            font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        button{ font-family: inherit; }
+        a{ color: inherit; }
+
+        /* ---------- Header ---------- */
+        .app-header{
+            position: sticky; top:0; z-index: 50;
+            background: rgba(255,255,255,.85);
+            backdrop-filter: saturate(180%) blur(14px);
+            border-bottom: 1px solid var(--line);
+        }
+        .header-inner{
+            max-width: 1120px; margin: 0 auto;
+            padding: 14px 22px;
+            display: flex; align-items: center; gap: 20px;
+        }
+        .brand{
+            display:flex; align-items:center; gap:10px;
+            font-weight: 800; font-size: 19px; letter-spacing:.2px;
+            cursor: pointer;
+        }
+        .brand .mark{
+            width: 34px; height: 34px; border-radius: 10px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #db2777);
+            display:flex; align-items:center; justify-content:center;
+            color:#fff; font-size: 17px;
+            box-shadow: 0 6px 16px rgba(79,70,229,.35);
+        }
+        .nav{
+            display:flex; gap:6px; margin-left: 8px; flex-wrap: wrap;
+        }
+        .nav button{
+            background: transparent; border: 0;
+            padding: 8px 12px; border-radius: 9px;
+            color: var(--muted); font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: all .18s ease;
+        }
+        .nav button:hover{ background: var(--primary-soft); color: var(--primary-dark); }
+        .nav button.active{ background: var(--primary-soft); color: var(--primary-dark); }
+
+        .cart-btn{
+            margin-left: auto;
+            display:inline-flex; align-items:center; gap:8px;
+            background: var(--ink); color:#fff;
+            border: 0; padding: 10px 16px; border-radius: 11px;
+            font-weight: 700; font-size: 14px; cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        .cart-btn:hover{ transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .cart-btn .badge{
+            background: var(--accent); color:#1a1a1a;
+            min-width: 20px; height: 20px; padding: 0 6px;
+            border-radius: 999px; font-size: 12px;
+            display:inline-flex; align-items:center; justify-content:center;
+            font-weight: 800;
+        }
+
+        /* ---------- Layout ---------- */
+        main{
+            max-width: 1120px; margin: 0 auto;
+            padding: 28px 22px 80px;
+        }
+        .screen{ display:none; animation: fade .28s ease; }
+        .screen.active{ display:block; }
+        @keyframes fade{
+            from{ opacity:0; transform: translateY(6px); }
+            to{ opacity:1; transform:none; }
+        }
+
+        h1,h2,h3{ margin:0; letter-spacing:-.2px; }
+        .page-title{ font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+        .page-sub{ color: var(--muted); margin-bottom: 22px; }
+
+        /* ---------- Buttons ---------- */
+        .btn{
+            display:inline-flex; align-items:center; justify-content:center; gap:8px;
+            padding: 11px 18px; border-radius: 11px;
+            border: 1px solid var(--line); background: var(--surface);
+            color: var(--ink); font-weight: 700; font-size: 14px;
+            cursor: pointer; transition: all .16s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn:hover{ transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        .btn:active{ transform: translateY(0); }
+        .btn.primary{
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            border-color: transparent; color:#fff;
+            box-shadow: 0 8px 20px rgba(79,70,229,.32);
+        }
+        .btn.primary:hover{ box-shadow: 0 12px 26px rgba(79,70,229,.42); }
+        .btn.accent{
+            background: linear-gradient(135deg, var(--accent), #fbbf24);
+            border-color: transparent; color:#1a1a1a;
+            box-shadow: 0 8px 20px rgba(245,158,11,.3);
+        }
+        .btn.ghost{ background: transparent; border-color: var(--line); box-shadow:none; }
+        .btn.ghost:hover{ background: var(--primary-soft); color: var(--primary-dark); }
+        .btn.block{ width:100%; }
+        .btn.sm{ padding: 8px 12px; font-size: 13px; border-radius: 9px; }
+
+        /* ---------- Hero ---------- */
+        .hero{
+            position: relative; overflow: hidden;
+            border-radius: 22px; padding: 44px 40px;
+            background:
+                    radial-gradient(1200px 500px at 110% -20%, rgba(219,39,119,.55), transparent 60%),
+                    radial-gradient(900px 420px at -10% 120%, rgba(245,158,11,.45), transparent 60%),
+                    linear-gradient(135deg, #1e1b4b 0%, #4f46e5 60%, #7c3aed 100%);
+            color:#fff; margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+        .hero::after{
+            content:"♪ ♫ ♩ ♬";
+            position:absolute; right: -10px; top: -20px;
+            font-size: 150px; opacity:.12; line-height:1;
+            letter-spacing: 8px; pointer-events:none;
+            white-space: nowrap;
+        }
+        .hero-eyebrow{
+            display:inline-flex; align-items:center; gap:8px;
+            background: rgba(255,255,255,.14);
+            padding: 6px 12px; border-radius: 999px;
+            font-size: 12px; font-weight: 700; letter-spacing: .6px;
+            text-transform: uppercase; margin-bottom: 16px;
+            border: 1px solid rgba(255,255,255,.18);
+        }
+        .hero h1{
+            font-size: 38px; line-height: 1.1; font-weight: 800;
+            margin-bottom: 12px; max-width: 560px;
+        }
+        .hero p{
+            font-size: 16px; opacity:.9; max-width: 520px; margin-bottom: 24px;
+        }
+        .hero-actions{ display:flex; gap:12px; flex-wrap:wrap; position:relative; z-index:1; }
+        .hero .btn.ghost{
+            background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.28);
+            color:#fff;
+        }
+        .hero .btn.ghost:hover{ background: rgba(255,255,255,.22); color:#fff; }
+
+        /* ---------- Search ---------- */
+        .search-bar{
+            display:flex; align-items:center; gap:10px;
+            background: var(--surface); border: 1px solid var(--line);
+            border-radius: 13px; padding: 6px 6px 6px 14px;
+            box-shadow: var(--shadow-sm); margin-bottom: 20px;
+        }
+        .search-bar .icon{ color: var(--muted); font-size: 16px; }
+        .search-bar input{
+            flex:1; border:0; outline:0; background: transparent;
+            font-size: 15px; padding: 8px 4px; color: var(--ink);
+        }
+        .search-bar .btn{ padding: 9px 16px; }
+
+        /* ---------- Product grid ---------- */
+        .grid{
+            display:grid; gap: 18px;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+        .product-card{
+            background: var(--surface); border: 1px solid var(--line);
+            border-radius: var(--radius); overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+            display:flex; flex-direction:column;
+        }
+        .product-card:hover{
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: #d8d8ea;
+        }
+        .product-thumb{
+            height: 150px; display:flex; align-items:center; justify-content:center;
+            font-size: 64px; position: relative;
+            background: linear-gradient(135deg, #eef0ff, #f5f0ff);
+        }
+        .product-thumb::after{
+            content:""; position:absolute; inset:0;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.5), transparent 60%);
+        }
+        .product-body{ padding: 14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+        .product-title{ font-size: 15px; font-weight: 700; }
+        .product-desc{ font-size: 13px; color: var(--muted); }
+        .product-foot{
+            margin-top:auto; display:flex; align-items:center; justify-content:space-between;
+            gap:8px; padding-top: 6px;
+        }
+        .price{ font-size: 18px; font-weight: 800; color: var(--ink); }
+        .price small{ font-size: 12px; color: var(--muted); font-weight:600; }
+        .stock{
+            display:inline-flex; align-items:center; gap:6px;
+            font-size: 12px; font-weight: 700; color: var(--success);
+        }
+        .stock::before{
+            content:""; width:7px; height:7px; border-radius:50%;
+            background: var(--success); box-shadow: 0 0 0 3px rgba(16,185,129,.18);
+        }
+
+        /* ---------- Product detail ---------- */
+        .detail{
+            display:grid; grid-template-columns: 1fr 1fr; gap: 28px;
+            background: var(--surface); border:1px solid var(--line);
+            border-radius: 20px; padding: 26px; box-shadow: var(--shadow-md);
+        }
+        @media (max-width: 720px){ .detail{ grid-template-columns: 1fr; } }
+        .detail-thumb{
+            height: 320px; border-radius: 16px;
+            display:flex; align-items:center; justify-content:center;
+            font-size: 120px;
+            background: linear-gradient(135deg, #eef0ff, #f5f0ff);
+            border: 1px solid var(--line);
+        }
+        .detail h2{ font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+        .detail .price{ font-size: 30px; margin: 14px 0; }
+        .specs{
+            display:grid; gap: 10px; margin: 16px 0 22px;
+            border-top: 1px solid var(--line); padding-top: 16px;
+        }
+        .spec{
+            display:grid; grid-template-columns: 140px 1fr; gap: 12px;
+            font-size: 14px;
+        }
+        .spec .k{ color: var(--muted); }
+        .spec .v{ font-weight: 600; }
+        .detail-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+
+        /* ---------- Cart ---------- */
+        .cart-list{ display:flex; flex-direction:column; gap: 12px; }
+        .cart-item{
+            display:flex; align-items:center; gap: 14px;
+            background: var(--surface); border:1px solid var(--line);
+            border-radius: 14px; padding: 12px 14px;
+            box-shadow: var(--shadow-sm);
+        }
+        .cart-item .thumb{
+            width: 64px; height: 64px; flex: 0 0 64px;
+            border-radius: 12px; display:flex; align-items:center; justify-content:center;
+            font-size: 32px; background: linear-gradient(135deg, #eef0ff, #f5f0ff);
+            border:1px solid var(--line);
+        }
+        .cart-item .meta{ flex:1; min-width: 0; }
+        .cart-item .meta .t{ font-weight: 700; font-size: 15px; }
+        .cart-item .meta .p{ color: var(--muted); font-size: 13px; }
+        .qty{
+            display:inline-flex; align-items:center; gap: 4px;
+            border: 1px solid var(--line); border-radius: 10px; padding: 2px;
+        }
+        .qty button{
+            width: 28px; height: 28px; border: 0; border-radius: 8px;
+            background: transparent; cursor: pointer; font-weight: 800; font-size: 15px;
+            color: var(--muted);
+        }
+        .qty button:hover{ background: var(--primary-soft); color: var(--primary-dark); }
+        .qty .num{ min-width: 26px; text-align:center; font-weight: 700; }
+        .cart-item .sum{ font-weight: 800; min-width: 100px; text-align:right; }
+        .icon-btn{
+            width: 34px; height: 34px; border-radius: 9px;
+            border: 1px solid var(--line); background: transparent;
+            cursor:pointer; color: var(--muted); font-size: 16px;
+            transition: all .15s ease;
+        }
+        .icon-btn:hover{ background: #fee2e2; border-color:#fecaca; color: var(--danger); }
+
+        .total-bar{
+            display:flex; align-items:center; justify-content:space-between;
+            margin-top: 18px; padding: 18px 20px;
+            background: var(--surface); border:1px solid var(--line);
+            border-radius: 16px; box-shadow: var(--shadow-sm);
+        }
+        .total-bar .label{ color: var(--muted); font-weight: 600; }
+        .total-bar .amount{ font-size: 24px; font-weight: 800; }
+
+        .empty{
+            text-align:center; padding: 48px 20px;
+            border: 1px dashed var(--line); border-radius: 16px;
+            color: var(--muted);
+        }
+        .empty .emoji{ font-size: 42px; display:block; margin-bottom: 10px; }
+
+        /* ---------- Forms ---------- */
+        .form-card{
+            background: var(--surface); border:1px solid var(--line);
+            border-radius: 18px; padding: 26px; box-shadow: var(--shadow-sm);
+            max-width: 640px;
+        }
+        .form-card h2{ font-size: 22px; margin-bottom: 4px; }
+        .form-card .hint{ color: var(--muted); margin-bottom: 20px; }
+        .field{ margin-bottom: 16px; }
+        .field label{
+            display:block; font-size: 13px; font-weight: 700;
+            color: #3d3d4d; margin-bottom: 6px;
+        }
+        .field input, .field select, .field textarea{
+            width:100%; padding: 11px 14px;
+            border:1px solid var(--line); border-radius: 11px;
+            font-size: 15px; font-family: inherit; color: var(--ink);
+            background: #fcfcff;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        .field input:focus, .field select:focus, .field textarea:focus{
+            outline:0; border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79,70,229,.14);
+            background:#fff;
+        }
+        .field textarea{ min-height: 84px; resize: vertical; }
+        .field .row{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 560px){ .field .row{ grid-template-columns: 1fr; } }
+
+        .radio-group{ display:flex; gap: 10px; flex-wrap: wrap; }
+        .radio{
+            display:inline-flex; align-items:center; gap:8px;
+            padding: 10px 14px; border:1px solid var(--line);
+            border-radius: 11px; cursor: pointer;
+            background: #fcfcff; font-weight: 600; font-size: 14px;
+            transition: all .15s ease;
+        }
+        .radio input{ accent-color: var(--primary); }
+        .radio:has(input:checked){
+            border-color: var(--primary); background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .form-actions{
+            display:flex; gap: 10px; justify-content:flex-end;
+            margin-top: 22px; padding-top: 18px; border-top:1px solid var(--line);
+        }
+
+        /* ---------- Success ---------- */
+        .success-card{
+            max-width: 560px; margin: 20px auto; text-align:center;
+            background: var(--surface); border:1px solid var(--line);
+            border-radius: 22px; padding: 40px 28px;
+            box-shadow: var(--shadow-lg);
+        }
+        .success-check{
+            width: 76px; height: 76px; margin: 0 auto 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            display:flex; align-items:center; justify-content:center;
+            color:#fff; font-size: 38px; font-weight: 800;
+            box-shadow: 0 14px 30px rgba(16,185,129,.35);
+        }
+        .success-card h2{ font-size: 26px; margin-bottom: 6px; }
+        .success-card p{ color: var(--muted); }
+        .success-summary{
+            text-align:left; background: #fafaff;
+            border:1px solid var(--line); border-radius: 14px;
+            padding: 14px 16px; margin: 20px 0;
+        }
+        .success-summary .line{
+            display:flex; justify-content:space-between; gap: 10px;
+            padding: 5px 0; font-size: 14px;
+        }
+        .success-summary .line .k{ color: var(--muted); }
+        .success-summary .line .v{ font-weight: 700; text-align:right; }
+
+        /* ---------- Training list ---------- */
+        .session-card{
+            display:flex; align-items:center; gap: 16px;
+            background: var(--surface); border:1px solid var(--line);
+            border-radius: 16px; padding: 16px; box-shadow: var(--shadow-sm);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .session-card:hover{ transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .session-date{
+            width: 74px; flex: 0 0 74px; text-align:center;
+            background: var(--primary-soft); color: var(--primary-dark);
+            border-radius: 12px; padding: 10px 6px;
+        }
+        .session-date .d{ font-size: 22px; font-weight: 800; line-height:1; }
+        .session-date .m{ font-size: 11px; font-weight: 700; text-transform:uppercase; letter-spacing:.5px; }
+        .session-meta{ flex:1; }
+        .session-meta .t{ font-weight: 700; }
+        .session-meta .s{ color: var(--muted); font-size: 13px; }
+
+        /* ---------- Toast ---------- */
+        .toast-wrap{
+            position: fixed; bottom: 22px; right: 22px; z-index: 100;
+            display:flex; flex-direction:column; gap: 10px;
+        }
+        .toast{
+            background: #17171f; color:#fff;
+            padding: 12px 18px; border-radius: 12px;
+            font-size: 14px; font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            animation: toastIn .25s ease;
+        }
+        @keyframes toastIn{
+            from{ opacity:0; transform: translateY(10px); }
+            to{ opacity:1; transform:none; }
+        }
+
+        /* ---------- Back link ---------- */
+        .back-link{
+            display:inline-flex; align-items:center; gap:6px;
+            color: var(--muted); font-weight:600; font-size: 14px;
+            background: transparent; border:0; padding: 0; cursor: pointer;
+            margin-bottom: 16px;
+        }
+        .back-link:hover{ color: var(--primary-dark); }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <div class="header-inner">
+        <div class="brand" onclick="show('s-home')">
+            <span class="mark">♪</span>
+            <span>Гармония</span>
+        </div>
+        <nav class="nav" id="main-nav">
+            <button data-nav="s-home" onclick="show('s-home')">Главная</button>
+            <button data-nav="s-catalog" onclick="show('s-catalog')">Каталог</button>
+            <button data-nav="s-rent" onclick="show('s-rent')">Аренда</button>
+            <button data-nav="s-training" onclick="show('s-training')">Обучение</button>
+            <button data-nav="s-repair" onclick="show('s-repair')">Ремонт</button>
+        </nav>
+        <button class="cart-btn" onclick="show('s-cart')">
+            🛒 Корзина <span class="badge" id="cart-count">0</span>
+        </button>
+    </div>
+</header>
+
+<main>
+
+    <!-- ============ ГЛАВНАЯ ============ -->
+    <section id="s-home" class="screen active">
+        <div class="hero">
+            <span class="hero-eyebrow">✦ Музыкальный салон</span>
+            <h1>Инструменты, звук и вдохновение — в одном месте</h1>
+            <p>Выбирайте, покупайте и арендуйте инструменты, записывайтесь на обучение и следите за ремонтом — всё в одном пространстве.</p>
+            <div class="hero-actions">
+                <button class="btn accent" onclick="show('s-catalog')">Купить инструмент</button>
+                <button class="btn ghost" onclick="show('s-rent')">Арендовать</button>
+                <button class="btn ghost" onclick="show('s-training')">Записаться на обучение</button>
+            </div>
+        </div>
+
+        <h2 class="page-title">Популярное сейчас</h2>
+        <p class="page-sub">Хиты продаж и свежие поступления салона</p>
+        <div class="grid" id="home-grid"></div>
+    </section>
+
+    <!-- ============ КАТАЛОГ ============ -->
+    <section id="s-catalog" class="screen">
+        <h2 class="page-title">Каталог</h2>
+        <p class="page-sub">Музыкальные инструменты, аксессуары и оборудование</p>
+
+        <div class="search-bar">
+            <span class="icon">🔍</span>
+            <input id="search" placeholder="Поиск по названию или категории…" oninput="renderCatalog()">
+            <button class="btn primary" onclick="renderCatalog()">Найти</button>
+        </div>
+
+        <div class="grid" id="catalog-list"></div>
+    </section>
+
+    <!-- ============ КАРТОЧКА ТОВАРА ============ -->
+    <section id="s-product" class="screen">
+        <button class="back-link" onclick="show('s-catalog')">← Назад в каталог</button>
+        <div class="detail">
+            <div class="detail-thumb" id="product-emoji">🎸</div>
+            <div>
+                <h2 id="product-title"></h2>
+                <p class="page-sub" id="product-desc" style="margin-bottom:0;"></p>
+                <p class="price" id="product-price"></p>
+                <span class="stock" id="product-stock">В наличии</span>
+                <div class="specs" id="product-specs"></div>
+                <div class="detail-actions">
+                    <button class="btn primary" onclick="addToCart()">🛒 В корзину</button>
+                    <button class="btn" onclick="show('s-rent')">Арендовать</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ КОРЗИНА ============ -->
+    <section id="s-cart" class="screen">
+        <h2 class="page-title">Корзина</h2>
+        <p class="page-sub">Проверьте состав заказа перед оформлением</p>
+        <div id="cart-list" class="cart-list"></div>
+        <div class="total-bar" id="cart-total-bar">
+            <span class="label">Итого к оплате</span>
+            <span class="amount" id="cart-total">0 Br</span>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+            <button class="btn ghost" onclick="show('s-catalog')">Продолжить покупки</button>
+            <button class="btn primary" onclick="show('s-checkout')">Оформить заказ →</button>
+        </div>
+    </section>
+
+    <!-- ============ ОФОРМЛЕНИЕ ============ -->
+    <section id="s-checkout" class="screen">
+        <button class="back-link" onclick="show('s-cart')">← Назад в корзину</button>
+        <div class="form-card">
+            <h2>Оформление заказа</h2>
+            <p class="hint">Укажите контакты и способ получения — мы свяжемся для подтверждения.</p>
+
+            <div class="field">
+                <label>Имя и фамилия</label>
+                <input id="name" placeholder="Иван Иванов">
+            </div>
+            <div class="field">
+                <div class="row">
+                    <div>
+                        <label>Телефон</label>
+                        <input id="phone" placeholder="+375 29 000-00-00">
+                    </div>
+                    <div>
+                        <label>Email</label>
+                        <input id="email" placeholder="mail@example.com">
+                    </div>
+                </div>
+            </div>
+            <div class="field">
+                <label>Способ получения</label>
+                <div class="radio-group">
+                    <label class="radio"><input type="radio" name="delivery" value="Самовывоз" checked> Самовывоз</label>
+                    <label class="radio"><input type="radio" name="delivery" value="Доставка"> Доставка</label>
+                </div>
+            </div>
+            <div class="field">
+                <label>Комментарий к заказу</label>
+                <textarea id="comment" placeholder="Например: нужна настройка инструмента перед выдачей"></textarea>
+            </div>
+
+            <div class="total-bar" style="margin-top:8px; padding:14px 16px;">
+                <span class="label">К оплате</span>
+                <span class="amount" id="checkout-total">0 Br</span>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn ghost" onclick="show('s-cart')">Назад</button>
+                <button class="btn primary" onclick="completeOrder()">Подтвердить заказ</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ УСПЕХ ============ -->
+    <section id="s-success" class="screen">
+        <div class="success-card">
+            <div class="success-check">✓</div>
+            <h2 id="success-title">Заказ оформлен</h2>
+            <p>Мы получили ваш заказ и уже начали его готовить.</p>
+            <div class="success-summary" id="success-summary"></div>
+            <button class="btn primary" onclick="show('s-home')">На главную</button>
+        </div>
+    </section>
+
+    <!-- ============ АРЕНДА ============ -->
+    <section id="s-rent" class="screen">
+        <h2 class="page-title">Аренда инструмента</h2>
+        <p class="page-sub">Возьмите инструмент на время — оплата только за фактический срок</p>
+
+        <div class="form-card">
+            <div class="field">
+                <label>Инструмент</label>
+                <select id="rent-item">
+                    <option>Гитара акустическая</option>
+                    <option>Синтезатор</option>
+                    <option>Скрипка ученическая</option>
+                    <option>Барабанная установка</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Срок аренды</label>
+                <select id="rent-term">
+                    <option value="70">7 дней — 70 Br</option>
+                    <option value="130">14 дней — 130 Br</option>
+                    <option value="215">30 дней — 215 Br</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Залог</label>
+                <input value="170 Br" disabled>
+            </div>
+            <div class="field">
+                <label>Состояние при выдаче</label>
+                <textarea id="rent-condition" placeholder="Опишите царапины, комплектацию, дефекты"></textarea>
+            </div>
+            <div class="total-bar" style="margin-top:8px; padding:14px 16px;">
+                <span class="label">Стоимость аренды</span>
+                <span class="amount" id="rent-total">70 Br</span>
+            </div>
+            <div class="form-actions">
+                <button class="btn ghost" onclick="show('s-home')">Назад</button>
+                <button class="btn primary" onclick="rentSuccess()">Подтвердить аренду</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ РЕМОНТ ============ -->
+    <section id="s-repair" class="screen">
+        <h2 class="page-title">Статус ремонта</h2>
+        <p class="page-sub">Введите номер заказа — покажем текущее состояние</p>
+
+        <div class="form-card">
+            <div class="field">
+                <label>Номер заказа на ремонт</label>
+                <input id="repair-number" placeholder="REP-001">
+            </div>
+            <div class="form-actions" style="border-top:0; padding-top:0;">
+                <button class="btn primary" onclick="checkRepair()">Проверить</button>
+            </div>
+            <div id="repair-result" style="margin-top:18px;"></div>
+        </div>
+    </section>
+
+    <!-- ============ ОБУЧЕНИЕ ============ -->
+    <section id="s-training" class="screen">
+        <h2 class="page-title">Обучение</h2>
+        <p class="page-sub">Индивидуальные и групповые занятия с преподавателями салона</p>
+        <div id="training-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+
+</main>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+    /* ---------- Каталог (цены в белорусских рублях) ---------- */
+    const products = [
+        { id: 1, title: "Гитара акустическая", price: 420, stock: true, emoji: "🎸",
+            desc: "Массив ели, 6 струн, серийный номер G-00123.",
+            specs: { "Производитель": "Yamaha", "Серийный №": "G-00123", "Комплектация": "Чехол, ремень", "Гарантия": "12 месяцев" } },
+        { id: 2, title: "Синтезатор", price: 1160, stock: true, emoji: "🎹",
+            desc: "61 клавиша, встроенные тембры, USB MIDI.",
+            specs: { "Производитель": "Roland", "Клавиши": "61 динамическая", "Полифония": "128 голосов", "Выходы": "USB, MIDI, AUX" } },
+        { id: 3, title: "Скрипка ученическая", price: 300, stock: true, emoji: "🎻",
+            desc: "Размер 4/4, комплект: смычок и чехол.",
+            specs: { "Размер": "4/4", "Материал": "Массив клёна", "Комплектация": "Смычок, чехол, канифоль", "Гарантия": "12 месяцев" } },
+        { id: 4, title: "Струны для гитары", price: 15, stock: true, emoji: "🎵",
+            desc: "Комплект нейлоновых струн, стандартный натяг.",
+            specs: { "Тип": "Нейлон", "Натяг": "Средний", "Количество": "6 шт." } },
+        { id: 5, title: "Барабанная установка", price: 1500, stock: true, emoji: "🥁",
+            desc: "Полный комплект: 5 барабанов + стойки и тарелки.",
+            specs: { "Состав": "5 барабанов", "Тарелки": "3 шт. в комплекте", "Стойки": "В комплекте", "Гарантия": "12 месяцев" } },
+        { id: 6, title: "Микрофон студийный", price: 105, stock: true, emoji: "🎤",
+            desc: "Конденсаторный микрофон для записи вокала и инструментов.",
+            specs: { "Тип": "Конденсаторный", "Диаграмма": "Кардиоида", "Подключение": "XLR" } }
+    ];
+
+    let cart = [];
+    let currentProduct = null;
+
+    /* ---------- Навигация ---------- */
+    function show(id) {
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        const target = document.getElementById(id);
+        if (!target) return;
+        target.classList.add("active");
+
+        document.querySelectorAll("#main-nav button").forEach(b => b.classList.remove("active"));
+        const navBtn = document.querySelector(`#main-nav button[data-nav="${id}"]`);
+        if (navBtn) navBtn.classList.add("active");
+
+        if (id === "s-catalog") renderCatalog();
+        if (id === "s-cart") renderCart();
+        if (id === "s-checkout") document.getElementById("checkout-total").textContent = formatPrice(cartTotal());
+        if (id === "s-training") renderTraining();
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ---------- Утилиты ---------- */
+    function formatPrice(n){ return n.toLocaleString("ru-RU") + " Br"; }
+    function toast(text){
+        const wrap = document.getElementById("toast-wrap");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = text;
+        wrap.appendChild(el);
+        setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(8px)"; }, 1900);
+        setTimeout(() => el.remove(), 2300);
+    }
+
+    /* ---------- Рендер каталога ---------- */
+    function productCardHTML(p){
+        return `
+    <div class="product-card" onclick="openProduct(${p.id})" style="cursor:pointer;">
+      <div class="product-thumb">${p.emoji}</div>
+      <div class="product-body">
+        <div class="product-title">${p.title}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-foot">
+          <span class="price">${formatPrice(p.price)}</span>
+          ${p.stock ? '<span class="stock">В наличии</span>' : '<span style="color:#999;font-size:12px;">Нет в наличии</span>'}
+        </div>
+      </div>
+    </div>`;
+    }
+
+    function renderCatalog(){
+        const q = (document.getElementById("search").value || "").toLowerCase().trim();
+        const list = document.getElementById("catalog-list");
+        const found = products.filter(p =>
+            p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
+        );
+        if (!found.length){
+            list.innerHTML = `<div class="empty" style="grid-column:1/-1;">
+      <span class="emoji">🔎</span>
+      Ничего не найдено. Попробуйте изменить запрос.
+    </div>`;
+            return;
+        }
+        list.innerHTML = found.map(productCardHTML).join("");
+    }
+
+    function renderHomeGrid(){
+        document.getElementById("home-grid").innerHTML =
+            products.slice(0, 4).map(productCardHTML).join("");
+    }
+
+    /* ---------- Карточка товара ---------- */
+    function openProduct(id){
+        currentProduct = products.find(p => p.id === id);
+        if (!currentProduct) return;
+
+        document.getElementById("product-emoji").textContent = currentProduct.emoji;
+        document.getElementById("product-title").textContent = currentProduct.title;
+        document.getElementById("product-desc").textContent = currentProduct.desc;
+        document.getElementById("product-price").textContent = formatPrice(currentProduct.price);
+        document.getElementById("product-stock").textContent = currentProduct.stock ? "В наличии" : "Нет в наличии";
+
+        const specsBox = document.getElementById("product-specs");
+        specsBox.innerHTML = Object.entries(currentProduct.specs)
+            .map(([k, v]) => `<div class="spec"><span class="k">${k}</span><span class="v">${v}</span></div>`)
+            .join("");
+
+        show("s-product");
+    }
+
+    /* ---------- Корзина ---------- */
+    function addToCart(){
+        if (!currentProduct) return;
+        const found = cart.find(i => i.id === currentProduct.id);
+        if (found) found.qty++;
+        else cart.push({ ...currentProduct, qty: 1 });
+        updateCartCount();
+        toast(`«${currentProduct.title}» добавлен в корзину`);
+        show("s-cart");
+    }
+
+    function updateCartCount(){
+        const total = cart.reduce((s, i) => s + i.qty, 0);
+        document.getElementById("cart-count").textContent = total;
+    }
+
+    function cartTotal(){
+        return cart.reduce((s, i) => s + i.price * i.qty, 0);
+    }
+
+    function renderCart(){
+        const list = document.getElementById("cart-list");
+        const bar = document.getElementById("cart-total-bar");
+
+        if (!cart.length){
+            list.innerHTML = `<div class="empty">
+      <span class="emoji">🛒</span>
+      Корзина пока пуста. Загляните в каталог — там много интересного.
+    </div>`;
+            bar.style.display = "none";
+            document.getElementById("cart-total").textContent = "0 Br";
+            return;
+        }
+
+        bar.style.display = "flex";
+        list.innerHTML = cart.map((i, idx) => `
+    <div class="cart-item">
+      <div class="thumb">${i.emoji}</div>
+      <div class="meta">
+        <div class="t">${i.title}</div>
+        <div class="p">${formatPrice(i.price)} за шт.</div>
+      </div>
+      <div class="qty">
+        <button onclick="changeQty(${idx}, -1)">−</button>
+        <span class="num">${i.qty}</span>
+        <button onclick="changeQty(${idx}, 1)">+</button>
+      </div>
+      <div class="sum">${formatPrice(i.price * i.qty)}</div>
+      <button class="icon-btn" title="Удалить" onclick="removeFromCart(${idx})">✕</button>
+    </div>
+  `).join("");
+
+        document.getElementById("cart-total").textContent = formatPrice(cartTotal());
+    }
+
+    function changeQty(idx, delta){
+        const item = cart[idx];
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) cart.splice(idx, 1);
+        updateCartCount();
+        renderCart();
+    }
+
+    function removeFromCart(idx){
+        cart.splice(idx, 1);
+        updateCartCount();
+        renderCart();
+        toast("Товар удалён из корзины");
+    }
+
+    /* ---------- Оформление ---------- */
+    function completeOrder(){
+        if (!cart.length){
+            toast("Корзина пуста");
+            return;
+        }
+        const name = document.getElementById("name").value.trim();
+        if (!name){
+            toast("Укажите имя");
+            document.getElementById("name").focus();
+            return;
+        }
+
+        const delivery = document.querySelector('input[name="delivery"]:checked').value;
+        const num = "ORD-2025-" + String(Math.floor(Math.random() * 900) + 100);
+
+        document.getElementById("success-title").textContent = "Заказ оформлен";
+        document.getElementById("success-summary").innerHTML = `
+    <div class="line"><span class="k">Номер заказа</span><span class="v">${num}</span></div>
+    <div class="line"><span class="k">Получатель</span><span class="v">${name}</span></div>
+    <div class="line"><span class="k">Способ получения</span><span class="v">${delivery}</span></div>
+    <div class="line"><span class="k">Состав</span><span class="v">${cart.map(i => i.title + " ×" + i.qty).join(", ")}</span></div>
+    <div class="line"><span class="k">Сумма</span><span class="v">${formatPrice(cartTotal())}</span></div>
+  `;
+
+        cart = [];
+        updateCartCount();
+        show("s-success");
+    }
+
+    /* ---------- Аренда ---------- */
+    function updateRentTotal(){
+        const term = document.getElementById("rent-term");
+        const price = parseInt(term.value, 10) || 0;
+        document.getElementById("rent-total").textContent = formatPrice(price);
+    }
+    document.getElementById("rent-term").addEventListener("change", updateRentTotal);
+
+    function rentSuccess(){
+        const item = document.getElementById("rent-item").value;
+        const term = document.getElementById("rent-term").selectedOptions[0].textContent;
+        const num = "RENT-2025-" + String(Math.floor(Math.random() * 900) + 100);
+
+        document.getElementById("success-title").textContent = "Аренда оформлена";
+        document.getElementById("success-summary").innerHTML = `
+    <div class="line"><span class="k">Номер договора</span><span class="v">${num}</span></div>
+    <div class="line"><span class="k">Инструмент</span><span class="v">${item}</span></div>
+    <div class="line"><span class="k">Срок</span><span class="v">${term}</span></div>
+    <div class="line"><span class="k">Залог</span><span class="v">170 Br</span></div>
+  `;
+        show("s-success");
+    }
+
+    /* ---------- Ремонт ---------- */
+    function checkRepair(){
+        const num = document.getElementById("repair-number").value.trim();
+        const res = document.getElementById("repair-result");
+        if (!num){
+            res.innerHTML = `<div class="empty" style="padding:24px;"><span class="emoji">📝</span>Введите номер заказа</div>`;
+            return;
+        }
+        res.innerHTML = `
+    <div class="cart-item" style="cursor:default;">
+      <div class="thumb">🛠</div>
+      <div class="meta">
+        <div class="t">Заказ ${num}</div>
+        <div class="p">Статус: <b style="color:#10b981;">в работе</b> · Мастер: Иванов И.И.</div>
+        <div class="p">Ожидаемая готовность: 25 сентября 2025</div>
+      </div>
+    </div>
+  `;
+        toast("Статус загружен");
+    }
+
+    /* ---------- Обучение ---------- */
+    const sessions = [
+        { id: 1, day: "20", month: "сен", title: "Гитара — групповое занятие", teacher: "Петров П.П.", time: "18:00" },
+        { id: 2, day: "22", month: "сен", title: "Фортепиано — индивидуальное", teacher: "Смирнова А.А.", time: "19:00" },
+        { id: 3, day: "24", month: "сен", title: "Вокал — начинающие", teacher: "Кузнецова Е.В.", time: "17:30" },
+        { id: 4, day: "26", month: "сен", title: "Барабаны — ритм-секция", teacher: "Орлов Д.С.", time: "20:00" }
+    ];
+
+    function renderTraining(){
+        document.getElementById("training-list").innerHTML = sessions.map(s => `
+    <div class="session-card">
+      <div class="session-date">
+        <div class="d">${s.day}</div>
+        <div class="m">${s.month}</div>
+      </div>
+      <div class="session-meta">
+        <div class="t">${s.title}</div>
+        <div class="s">${s.teacher} · ${s.time}</div>
+      </div>
+      <button class="btn primary" onclick="trainingSuccess('${s.title}', '${s.time}')">Записаться</button>
+    </div>
+  `).join("");
+    }
+
+    function trainingSuccess(title, time){
+        const num = "EDU-2025-" + String(Math.floor(Math.random() * 900) + 100);
+        document.getElementById("success-title").textContent = "Вы записаны на обучение";
+        document.getElementById("success-summary").innerHTML = `
+    <div class="line"><span class="k">Номер записи</span><span class="v">${num}</span></div>
+    <div class="line"><span class="k">Занятие</span><span class="v">${title}</span></div>
+    <div class="line"><span class="k">Время</span><span class="v">${time}</span></div>
+  `;
+        show("s-success");
+    }
+
+    /* ---------- Инициализация ---------- */
+    renderHomeGrid();
+    renderCatalog();
+    renderCart();
+    updateRentTotal();
+</script>
+</body>
+</html>
